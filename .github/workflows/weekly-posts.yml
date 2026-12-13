@@ -1,0 +1,43 @@
+name: Brouillons de posts hebdomadaires
+
+on:
+  schedule:
+    # Tous les dimanches à 16h11 UTC (17h11 ou 18h11 à Paris)
+    - cron: '11 16 * * 0'
+  # Permet de lancer manuellement depuis GitHub Actions
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  posts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout du code
+        uses: actions/checkout@v4
+
+      - name: Installation de Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Installation des dépendances
+        run: npm ci
+
+      - name: Génération des brouillons
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: node scripts/generate-weekly-posts.mjs
+
+      - name: Création d'une issue avec les brouillons
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh issue create \
+            --title "Posts de la semaine du $(date '+%d/%m/%Y')" \
+            --body-file posts-semaine.md
