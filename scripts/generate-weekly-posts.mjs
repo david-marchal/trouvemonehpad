@@ -137,8 +137,11 @@ if (notes.length >= 3) {
     `Consultez la note et sa date sur la fiche de chaque EHPAD :\n\n${SITE}`;
 }
 
+const lienX = (texte) => `https://x.com/intent/post?text=${encodeURIComponent(texte).replace(/\(/g, "%28").replace(/\)/g, "%29")}`;
 const bloc = (titre, texte, x) =>
-  `### ${titre}\n\n\`\`\`\n${texte}\n\`\`\`\n${x ? `(X : ${lenX(texte)}/280 caractères)\n` : ""}\n`;
+  `### ${titre}\n\n\`\`\`\n${texte}\n\`\`\`\n` +
+  (x ? `(X : ${lenX(texte)}/280 caractères) [Publier sur X](${lienX(texte)})\n` : "") +
+  "\n";
 
 let md = `## Posts de la semaine : ${region}\n\n`;
 md += `Données issues de la base (départements avec au moins ${MIN_PRIX} prix renseignés). Relis avant de publier.\n\n`;
